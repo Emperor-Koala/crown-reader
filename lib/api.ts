@@ -1,5 +1,11 @@
-import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import { useQuery } from '@tanstack/react-query';
+import type {
+  InfiniteData,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
+  UseQueryOptions,
+  UseQueryResult,
+} from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetch as expoFetch, FetchRequestInit } from 'expo/fetch';
 import { useServerStore } from './store';
 
@@ -31,6 +37,11 @@ export async function fetch(url: string | Request, options?: FetchRequestInit): 
     headers.set('Authorization', `Basic ${encoded}`);
   }
 
+  // Always assume json if not explicitly set
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
   // Omit credentials if not explicitly set
   if (options && options.credentials === undefined) {
     options.credentials = 'omit';
@@ -52,6 +63,23 @@ export function useApiQuery<TQueryFnData = unknown, TError = unknown, TData = TQ
   const queryKey = selectedServer ? [selectedServer, ...options.queryKey] : options.queryKey;
 
   return useQuery({
+    ...options,
+    queryKey,
+  });
+}
+export function useApiInfiniteQuery<
+  TQueryFnData = unknown,
+  TError = unknown,
+  TData = InfiniteData<TQueryFnData>,
+>(
+  options: UseInfiniteQueryOptions<TQueryFnData, TError, TData>
+): UseInfiniteQueryResult<TData, TError> {
+  const selectedServer = useServerStore((state) => state.selectedServer);
+
+  // Prepend the selected server key to the query key
+  const queryKey = selectedServer ? [selectedServer, ...options.queryKey] : options.queryKey;
+
+  return useInfiniteQuery({
     ...options,
     queryKey,
   });
