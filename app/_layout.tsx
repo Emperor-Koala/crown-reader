@@ -12,13 +12,20 @@ export {
   ErrorBoundary,
 } from 'expo-router';
 
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
 
   return (
     <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <Stack />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="server-selector" options={{ presentation: 'modal', title: 'Modal' }} />
+      </Stack>
       <PortalHost />
     </ThemeProvider>
   );
