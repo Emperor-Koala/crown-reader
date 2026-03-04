@@ -1,9 +1,13 @@
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useServerStore, type Server } from '@/lib/store';
 import { useForm } from '@tanstack/react-form';
+import { useMutation } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Loader2Icon } from 'lucide-react-native';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { z } from 'zod/v4';
 
@@ -18,9 +22,55 @@ export default function ServerFormScreen() {
   const router = useRouter();
   const { key } = useLocalSearchParams<{ key?: string }>();
   const { availableServers, addServer, editServer } = useServerStore();
+  const [connectionStatus, setConnectionStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const isEditing = !!key;
   const existingServer = isEditing ? availableServers[key] : null;
+
+  const { mutate: testConnection, isPending: testingConnection } = useMutation({
+    mutationFn: async ({
+      baseUrl,
+      email,
+      password,
+    }: {
+      baseUrl: string;
+      email: string;
+      password: string;
+    }) => {
+      const credentials = btoa(`${email}:${password}`);
+      const url = new URL(`/api/v2/users/me?remember-me=false`, baseUrl);
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        credentials: 'omit',
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      return true;
+    },
+    onSuccess: () => {
+      setConnectionStatus({
+        type: 'success',
+        message: 'Connection succeeded',
+      });
+    },
+    onError: (error) => {
+      setConnectionStatus({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Connection failed',
+      });
+    },
+  });
 
   const form = useForm({
     defaultValues: {
@@ -41,6 +91,11 @@ export default function ServerFormScreen() {
     },
     validators: {
       onChange: serverFormSchema,
+    },
+    listeners: {
+      onChange: () => {
+        setConnectionStatus(null);
+      },
     },
   });
 
@@ -140,13 +195,35 @@ export default function ServerFormScreen() {
         </form.Field>
 
         {/* Action Buttons */}
-        <View className="flex-row gap-3">
-          <Button variant="secondary">
-            <Text>Test</Text>
-          </Button>
+        <View className="gap-3">
           <Button onPress={() => form.handleSubmit()}>
             <Text>{isEditing ? 'Update Server' : 'Create Server'}</Text>
           </Button>
+
+          <Button
+            variant="secondary"
+            onPress={() =>
+              testConnection({
+                baseUrl: form.state.values.baseUrl,
+                email: form.state.values.email,
+                password: form.state.values.password,
+              })
+            }
+            disabled={testingConnection}>
+            <Text>{testingConnection && <Icon as={Loader2Icon} />} Test Connection</Text>
+          </Button>
+
+          {/* Connection Status Message */}
+          {connectionStatus && (
+            <View className="mb-4 rounded bg-opacity-10 p-3">
+              <Text
+                className={`text-sm font-semibold ${
+                  connectionStatus.type === 'success' ? 'text-green-600' : 'text-red-600'
+                }`}>
+                {connectionStatus.message}
+              </Text>
+            </View>
+          )}
         </View>
       </ScrollView>
     </View>
