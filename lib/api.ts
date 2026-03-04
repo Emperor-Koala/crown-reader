@@ -31,6 +31,11 @@ export async function fetch(url: string | Request, options?: FetchRequestInit): 
     headers.set('Authorization', `Basic ${encoded}`);
   }
 
+  // Omit credentials if not explicitly set
+  if (options && options.credentials === undefined) {
+    options.credentials = 'omit';
+  }
+
   // Call expo/fetch with merged options
   return expoFetch(fullUrl, {
     ...options,

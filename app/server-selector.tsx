@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useServerStore } from '@/lib/store';
+import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
@@ -22,7 +23,15 @@ export default function ServerSelectorScreen() {
   const router = useRouter();
   const { availableServers, selectedServer, selectServer, removeServer } = useServerStore();
 
-  const handleDeleteServer = (key: string) => {
+  const { mutate: logOutServer } = useMutation({
+    mutationFn: async (key: string) => {
+      const url = new URL('/api/logout', availableServers[key].baseUrl);
+      await fetch(url);
+    },
+  });
+
+  const handleDeleteServer = async (key: string) => {
+    logOutServer(key);
     removeServer(key);
   };
 
@@ -93,9 +102,7 @@ export default function ServerSelectorScreen() {
                           <AlertDialogCancel>
                             <Text>Cancel</Text>
                           </AlertDialogCancel>
-                          <AlertDialogAction
-                            onPress={() => handleDeleteServer(key)}
-                            className="text-destructuve-foreground bg-destructive">
+                          <AlertDialogAction onPress={() => handleDeleteServer(key)}>
                             <Text>Delete</Text>
                           </AlertDialogAction>
                         </AlertDialogFooter>
