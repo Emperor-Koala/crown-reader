@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import '@/global.css';
 import { queryClient } from '@/lib/queryClient';
 
@@ -5,9 +6,12 @@ import { NAV_THEME } from '@/lib/theme';
 import { ThemeProvider } from '@react-navigation/native';
 import { PortalHost } from '@rn-primitives/portal';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
+import { Platform, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import Header from '@/components/ui/nav-header';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -27,10 +31,37 @@ export default function RootLayout() {
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="server-selector" options={{ presentation: 'modal', title: 'Modal' }} />
+          <Stack.Screen
+            name="server-selector"
+            options={{
+              presentation: 'modal',
+              title: 'Select Server',
+              headerRight: CloseModalButton,
+            }}
+          />
+          <Stack.Screen
+            name="server-form"
+            options={{
+              presentation: 'modal',
+              title: 'Server Configuration',
+              headerRight: CloseModalButton,
+            }}
+          />
         </Stack>
         <PortalHost />
       </ThemeProvider>
     </QueryClientProvider>
+  );
+}
+
+function CloseModalButton() {
+  const router = useRouter();
+
+  if (Platform.OS !== 'ios') return null;
+
+  return (
+    <Button variant="ghost" onPress={() => router.back()}>
+      <Text>Close</Text>
+    </Button>
   );
 }

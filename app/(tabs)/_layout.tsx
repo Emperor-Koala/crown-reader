@@ -1,37 +1,27 @@
 import { Link, Tabs } from 'expo-router';
 import React from 'react';
-import { HeaderOptions } from '@react-navigation/elements';
 import { HapticTab } from '@/components/haptic-tab';
 import { Icon } from '@/components/ui/icon';
-import { DownloadIcon, ListIcon, SearchIcon } from 'lucide-react-native';
-import { Button } from '@/components/ui/button';
+import { DownloadIcon, SearchIcon } from 'lucide-react-native';
 import { Platform } from 'react-native';
+import ServerSelectorButton from '@/components/serverSelectorButton';
+
+export const unstable_settings = {
+  anchor: '(browse)',
+};
 
 export default function TabLayout() {
-    const headerSettings = {
-      headerTitleAlign: 'left',
-      headerStyle: Platform.OS === 'ios' ? { height: 112 } : {},
-      headerRightContainerStyle: { paddingRight: 12 },
-      headerRight: () => (
-        <Link href="/server-selector" asChild>
-          <Button variant="ghost" size="icon">
-            <Icon as={ListIcon} className="size-6" />
-          </Button>
-        </Link>
-      ),
-    } satisfies HeaderOptions;
-    
   return (
     <Tabs
       screenOptions={{
         tabBarButton: HapticTab,
       }}>
       <Tabs.Screen
-        name="index"
+        name="(browse)"
         options={{
           title: 'Browse',
           tabBarIcon: ({ color }) => <Icon as={SearchIcon} color={color} className="size-5" />,
-          ...headerSettings,
+          headerShown: false,
         }}
       />
       <Tabs.Screen
@@ -39,7 +29,9 @@ export default function TabLayout() {
         options={{
           title: 'Downloads',
           tabBarIcon: ({ color }) => <Icon as={DownloadIcon} color={color} className="size-5" />,
-          ...headerSettings,
+          headerStyle: Platform.OS === 'ios' ? { height: 112 } : {},
+          headerRightContainerStyle: { paddingRight: 12 },
+          headerRight: ServerSelectorButton,
         }}
       />
     </Tabs>

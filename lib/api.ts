@@ -8,6 +8,7 @@ import type {
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetch as expoFetch, FetchRequestInit } from 'expo/fetch';
 import { useServerStore } from './store';
+import { Platform } from 'react-native';
 
 export async function fetch(url: string | Request, options?: FetchRequestInit): Promise<Response> {
   const store = useServerStore.getState();
@@ -45,6 +46,13 @@ export async function fetch(url: string | Request, options?: FetchRequestInit): 
   // Omit credentials if not explicitly set
   if (options && options.credentials === undefined) {
     options.credentials = 'omit';
+  }
+
+  // Workaround hanging authentication issues on iOS
+  if (options && Platform.OS === 'ios' && !options.signal) {
+    const abortController = new AbortController();
+    options.signal = abortController.signal;
+    setTimeout(() => abortController.abort(), 8000);
   }
 
   // Call expo/fetch with merged options
