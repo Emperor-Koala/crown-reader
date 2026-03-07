@@ -1,29 +1,26 @@
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
-import { View } from "react-native";
+import { Book } from "@/lib/types/book";
+import { cn } from "@/lib/utils";
+import { TouchableOpacity } from "react-native";
+import z from "zod/v4";
 
 interface BookCardProps {
-  title?: string;
-  author?: string;
-  id: string;
+  book: z.infer<typeof Book>;
+  className?: string;
+  contentContainerClassName?: string;
 }
 
-export function BookCard({ title, author, id }: BookCardProps) {
+export function BookCard({ book, className, contentContainerClassName }: BookCardProps) {
   return (
-    <Card className="w-40 h-56 justify-between p-3">
-      <View className="flex-1 justify-center">
-        <Text className="font-semibold text-sm" numberOfLines={2}>
-          {title || "Unknown"}
-        </Text>
-        {author && (
-          <Text
-            className="text-xs text-muted-foreground mt-2"
-            numberOfLines={2}
-          >
-            {author}
+    <TouchableOpacity>
+      <Card className={cn("w-[9.5rem] py-1.5", className)}>
+        <CardContent className={cn("px-3", contentContainerClassName)}>
+          <Text className="text-lg pt-2 w-full h-16" numberOfLines={2}>
+            {book.metadata.title}
           </Text>
-        )}
-      </View>
-    </Card>
+        </CardContent>
+      </Card>
+    </TouchableOpacity>
   );
 }

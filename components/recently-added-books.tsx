@@ -61,12 +61,7 @@ export function RecentlyAddedBooks() {
         contentContainerStyle={{ gap: 12, paddingHorizontal: 2 }}
       >
         {allBooks.map((book) => (
-          <BookCard
-            key={book.id}
-            id={book.id}
-            title={book.metadata.title}
-            author={book.metadata.authors[0]?.name}
-          />
+          <BookCard key={`recently-added-${book.id}`} book={book} />
         ))}
       </ScrollView>
     </View>
