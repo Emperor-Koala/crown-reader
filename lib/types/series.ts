@@ -12,7 +12,7 @@ export const Series = z.object({
     ),
     created: z.iso.datetime(),
     lastModified: z.iso.datetime(),
-    releaseDate: z.iso.date(),
+    releaseDate: z.iso.date().nullable(),
     summary: z.string(),
     summaryNumber: z.string(),
     tags: z.array(z.string()),
