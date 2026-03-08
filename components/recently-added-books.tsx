@@ -4,6 +4,7 @@ import { Book } from "@/lib/types/book";
 import { paginatedResponse } from "@/lib/types/paginatedResponse";
 import { ScrollView, View } from "react-native";
 import { BookCard } from "./book-card";
+import { FlashList } from "@shopify/flash-list";
 
 const PaginatedBookList = paginatedResponse(Book);
 
@@ -19,7 +20,6 @@ export function RecentlyAddedBooks() {
         },
       );
       if (!response.ok) {
-        console.log(response);
         throw new Error("Failed to fetch books");
       }
       const json = await response.json();
@@ -34,15 +34,15 @@ export function RecentlyAddedBooks() {
   if (isLoading) {
     return (
       <View className="mb-6">
-        <Text className="font-semibold text-base mb-3">
+        <Text className="font-semibold text-base mb-3 px-4">
           Recently Added Books
         </Text>
-        <Text className="text-muted-foreground">Loading...</Text>
+        {/* <Text className="text-muted-foreground">Loading...</Text> */}
       </View>
     );
   }
 
-  if (error || !data?.pages || data.pages.length === 0) {
+  if (error || !data?.pages) {
     return null;
   }
 
@@ -54,16 +54,14 @@ export function RecentlyAddedBooks() {
 
   return (
     <View className="mb-6">
-      <Text className="font-semibold text-base mb-3">Recently Added Books</Text>
-      <ScrollView
+      <Text className="font-semibold text-base mb-3 px-4">Recently Added Books</Text>
+      <FlashList 
         horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingHorizontal: 2 }}
-      >
-        {allBooks.map((book) => (
-          <BookCard key={`recently-added-${book.id}`} book={book} />
-        ))}
-      </ScrollView>
+        data={allBooks}
+        keyExtractor={(item) => `recently-added-book-${item.id}`}
+        renderItem={({item}) => (<BookCard book={item} className="mx-1" />)}
+        contentContainerClassName="px-4"
+      />
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { paginatedResponse } from "@/lib/types/paginatedResponse";
 import { Series } from "@/lib/types/series";
 import { ScrollView, View } from "react-native";
 import { SeriesCard } from "./series-card";
+import { FlashList } from "@shopify/flash-list";
 
 const PaginatedSeriesList = paginatedResponse(Series);
 
@@ -29,15 +30,15 @@ export function RecentlyAddedSeries() {
   if (isLoading) {
     return (
       <View className="mb-6">
-        <Text className="font-semibold text-base mb-3">
+        <Text className="font-semibold text-base mb-3 px-4">
           Recently Added Series
         </Text>
-        <Text className="text-muted-foreground">Loading...</Text>
+        {/* <Text className="text-muted-foreground">Loading...</Text> */}
       </View>
     );
   }
 
-  if (error || !data?.pages || data.pages.length === 0) {
+  if (error || !data?.pages) {
     return null;
   }
 
@@ -49,23 +50,14 @@ export function RecentlyAddedSeries() {
 
   return (
     <View className="mb-6">
-      <Text className="font-semibold text-base mb-3">
-        Recently Added Series
-      </Text>
-      <ScrollView
+      <Text className="mb-3 text-base font-semibold px-4">Recently Added Series</Text>
+      <FlashList
         horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingHorizontal: 2 }}
-      >
-        {allSeries.map((s) => (
-          <SeriesCard
-            key={s.id}
-            id={s.id}
-            title={s.metadata.title}
-            bookCount={s.booksCount}
-          />
-        ))}
-      </ScrollView>
+        data={allSeries}
+        keyExtractor={(item) => `recently-added-series-${item.id}`}
+        renderItem={({ item }) => <SeriesCard series={item} className="mx-1" />}
+        contentContainerClassName="px-4"
+      />
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { Text } from '@/components/ui/text';
 import { useServerStore, type Server } from '@/lib/store';
 import { useForm } from '@tanstack/react-form';
@@ -216,7 +217,7 @@ export default function ServerFormScreen() {
             })
           }
           disabled={testingConnection}>
-          {testingConnection && <Icon as={Loader2Icon} className="animate-spin" />}
+          {testingConnection && <Spinner />}
           <Text>Test Connection</Text>
         </Button>
 

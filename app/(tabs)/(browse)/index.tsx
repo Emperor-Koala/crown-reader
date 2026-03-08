@@ -6,19 +6,11 @@ import { ScrollView, View } from 'react-native';
 
 export default function BrowseScreen() {
   return (
-    <View className="flex-1">
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{
-          padding: 16,
-        }}
-      >
-
+      <ScrollView className="flex-1">
         <RecentlyAddedBooks />
         <RecentlyAddedSeries />
         <RecentlyUpdatedSeries />
         <BrowseAllLibraries />
       </ScrollView>
-    </View>
   );
 }
