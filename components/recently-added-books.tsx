@@ -5,6 +5,7 @@ import { paginatedResponse } from "@/lib/types/paginatedResponse";
 import { ScrollView, View } from "react-native";
 import { BookCard } from "./book-card";
 import { FlashList } from "@shopify/flash-list";
+import { Spinner } from "./ui/spinner";
 
 const PaginatedBookList = paginatedResponse(Book);
 
@@ -37,7 +38,7 @@ export function RecentlyAddedBooks() {
         <Text className="font-semibold text-base mb-3 px-4">
           Recently Added Books
         </Text>
-        {/* <Text className="text-muted-foreground">Loading...</Text> */}
+        <Spinner className="mx-4" size={24} />
       </View>
     );
   }

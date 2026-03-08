@@ -5,6 +5,7 @@ import { Series } from "@/lib/types/series";
 import { ScrollView, View } from "react-native";
 import { SeriesCard } from "./series-card";
 import { FlashList } from "@shopify/flash-list";
+import { Spinner } from "./ui/spinner";
 
 const PaginatedSeriesList = paginatedResponse(Series);
 
@@ -30,10 +31,8 @@ export function RecentlyUpdatedSeries() {
   if (isLoading) {
     return (
       <View className="mb-6">
-        <Text className="font-semibold text-base mb-3 px-4">
-          Recently Updated Series
-        </Text>
-        {/* <Text className="text-muted-foreground">Loading...</Text> */}
+        <Text className="mb-3 px-4 text-base font-semibold">Recently Updated Series</Text>
+        <Spinner className="mx-4" size={24} />
       </View>
     );
   }
