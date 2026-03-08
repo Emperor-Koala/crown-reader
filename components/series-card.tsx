@@ -6,6 +6,7 @@ import z from "zod/v4";
 import { Image } from 'expo-image';
 import { cn } from "@/lib/utils";
 import { useServerStore } from "@/lib/store";
+import { Link } from "expo-router";
 
 interface SeriesCardProps {
   series: z.infer<typeof Series>;
@@ -19,24 +20,26 @@ export function SeriesCard({ series, className, contentContainerClassName }: Ser
   const encoded = btoa(credentials);
   
   return (
-    <TouchableOpacity activeOpacity={0.75}>
-      <Card className={cn('w-[9.5rem] py-3', className)}>
-        <CardContent className={cn('px-3', contentContainerClassName)}>
-          <Image
-            source={{
-              uri: `${server?.baseUrl}/api/v1/series/${series.id}/thumbnail`,
-              headers: { Authorization: `Basic ${encoded}` },
-            }}
-            placeholder={require('@/assets/images/icon.png')}
-            className="aspect-[0.7] w-full rounded-md bg-neutral-500"
-            placeholderContentFit="contain"
-            style={{ objectFit: 'scale-down' }}
-          />
-          <Text className="h-16 w-full pt-2 text-lg" numberOfLines={2}>
-            {series.metadata.title}
-          </Text>
-        </CardContent>
-      </Card>
-    </TouchableOpacity>
+    <Link href={`/(tabs)/(browse)/series/${series.id}`} asChild>
+      <TouchableOpacity activeOpacity={0.75}>
+        <Card className={cn('w-[9.5rem] py-3', className)}>
+          <CardContent className={cn('px-3', contentContainerClassName)}>
+            <Image
+              source={{
+                uri: `${server?.baseUrl}/api/v1/series/${series.id}/thumbnail`,
+                headers: { Authorization: `Basic ${encoded}` },
+              }}
+              placeholder={require('@/assets/images/icon.png')}
+              className="aspect-[0.7] w-full rounded-md bg-neutral-500"
+              placeholderContentFit="contain"
+              style={{ objectFit: 'scale-down' }}
+            />
+            <Text className="h-16 w-full pt-2 text-lg" numberOfLines={2}>
+              {series.metadata.title}
+            </Text>
+          </CardContent>
+        </Card>
+      </TouchableOpacity>
+    </Link>
   );
 }
