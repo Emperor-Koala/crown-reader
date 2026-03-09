@@ -8,6 +8,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
+import { Spinner } from '@/components/ui/spinner';
 
 const PaginatedBookList = paginatedResponse(Book);
 
@@ -77,7 +78,12 @@ export default function LibraryScreen() {
 
   return (
     <View className="flex-1">
-      <Stack.Screen options={{ title: library?.name || id }} />
+      <Stack.Screen 
+        options={{ 
+          title: library?.name || "", 
+          headerTitle: library?.name ?? (() => (<Spinner />))
+        }} 
+      />
       <FlashList
         data={allBooks}
         numColumns={numColumns}

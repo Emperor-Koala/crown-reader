@@ -9,6 +9,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { Series } from '@/lib/types/series';
+import { Spinner } from '@/components/ui/spinner';
 
 const PaginatedBookList = paginatedResponse(Book);
 
@@ -74,11 +75,12 @@ export default function SeriesScreen() {
   // Flatten all pages into a single list
   const allBooks = booksData?.pages.flatMap((page) => page.content) || [];
 
-  // Render book card with responsive width
-
   return (
     <View className="flex-1">
-      <Stack.Screen options={{ title: series?.name || id }} />
+      <Stack.Screen options={{ 
+        title: series?.name || "",
+        headerTitle: series?.name ?? (() => (<Spinner />))
+      }} />
       <FlashList
         data={allBooks}
         numColumns={numColumns}
