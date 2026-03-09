@@ -31,6 +31,7 @@ export default function RootLayout() {
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="book" options={{ headerShown: false}} />
           <Stack.Screen
             name="server-selector"
             options={{

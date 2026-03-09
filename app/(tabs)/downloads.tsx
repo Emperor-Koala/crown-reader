@@ -1,7 +1,13 @@
 import { Text } from "@/components/ui/text";
+import { useFocusEffect, useNavigation } from "expo-router";
 import { ScrollView, View } from 'react-native';
 
 export default function DownloadsScreen() {
+  const navigation = useNavigation("/");
+  useFocusEffect(() => {
+    navigation.setOptions({ headerTitle: "Downloads" });
+  });
+
   return (
     <View className="flex-1">
       <ScrollView

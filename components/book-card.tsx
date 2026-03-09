@@ -6,6 +6,7 @@ import { TouchableOpacity } from "react-native";
 import z from "zod/v4";
 import { Image } from "./ui/image";
 import { useServerStore } from "@/lib/store";
+import { Link } from "expo-router";
 
 interface BookCardProps {
   book: z.infer<typeof Book>;
@@ -20,26 +21,27 @@ export function BookCard({ book, thumbnail, className, contentContainerClassName
   const encoded = btoa(credentials);
 
   return (
-    <TouchableOpacity activeOpacity={0.75}>
-      <Card className={cn('w-[9.5rem] py-3', className)}>
-        <CardContent className={cn('px-3', contentContainerClassName)}>
-          <Image
-            source={
-              thumbnail ?? {
-                uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
-                headers: { Authorization: `Basic ${encoded}` },
+    <Link href={`/book/${book.id}`} asChild>
+      <TouchableOpacity activeOpacity={0.75}>
+        <Card className={cn('w-[9.5rem] py-3', className)}>
+          <CardContent className={cn('px-3', contentContainerClassName)}>
+            <Image
+              source={
+                thumbnail ?? {
+                  uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
+                  headers: { Authorization: `Basic ${encoded}` },
+                }
               }
-            }
-            placeholder={require('@/assets/images/icon.png')}
-            className="aspect-[0.7] rounded-md w-full bg-neutral-500"
-            placeholderContentFit="contain"
-            style={{objectFit: 'scale-down'}}
-          />
-          <Text className="h-16 w-full pt-2 text-lg" numberOfLines={2}>
-            {book.metadata.title}
-          </Text>
-        </CardContent>
-      </Card>
-    </TouchableOpacity>
+              placeholder={require('@/assets/images/icon.png')}
+              className="aspect-[0.7] rounded-md w-full bg-neutral-500"
+              placeholderContentFit="contain"
+            />
+            <Text className="h-16 w-full pt-2 text-lg" numberOfLines={2}>
+              {book.metadata.title}
+            </Text>
+          </CardContent>
+        </Card>
+      </TouchableOpacity>
+    </Link>
   );
 }
