@@ -2,16 +2,17 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { fetch, useApiQuery } from '@/lib/api';
 import { Book } from '@/lib/types/book';
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View, ScrollView, ActivityIndicator } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
 import { useServerStore } from '@/lib/store';
 import { Icon } from '@/components/ui/icon';
-import { BookOpenIcon } from 'lucide-react-native';
+import { DownloadIcon } from 'lucide-react-native';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function BookScreen() {
-  const { id, local } = useLocalSearchParams<{ id: string; local?: string }>();
+  const { id } = useLocalSearchParams<{ id: string; }>();
   const [isExpanded, setIsExpanded] = useState(false);
   const server = useServerStore((state) =>
     state.selectedServer ? state.availableServers[state.selectedServer] : null
@@ -31,18 +32,10 @@ export default function BookScreen() {
     enabled: !!id,
   });
 
-  if (!id) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <Text>Book not found</Text>
-      </View>
-    );
-  }
-
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" />
+        <Spinner size={48} />
       </View>
     );
   }
@@ -62,25 +55,22 @@ export default function BookScreen() {
 
   return (
     <View className="flex-1">
-      <Stack.Screen 
-        options={{ 
-            title: book.metadata.title,
-        }} />
-      <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
+      <Stack.Screen options={{ title: book.metadata.title }} />
+      <ScrollView className="flex-1" contentContainerClassName="flex-1">
         <View className="px-4 py-4">
           {/* Header - Thumbnail and Info */}
           <View className="flex-row gap-4 mb-6">
             {/* Thumbnail - Left */}
             <View className="w-2/5">
-                <Image
-                    source={{
-                        uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
-                        headers: { Authorization: `Basic ${encoded}` },
-                    }}
-                    placeholder={require('@/assets/images/icon.png')}
-                    className="aspect-[0.7] w-full rounded-md bg-neutral-500"
-                    placeholderContentFit="contain"
-                />
+              <Image
+                source={{
+                    uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
+                    headers: { Authorization: `Basic ${encoded}` },
+                }}
+                placeholder={require('@/assets/images/icon.png')}
+                className="aspect-[0.7] w-full rounded-md bg-neutral-500"
+                placeholderContentFit="contain"
+              />
             </View>
 
             {/* Title, Author, Release Date, and Read Button - Right */}
@@ -88,12 +78,10 @@ export default function BookScreen() {
               <Text className="text-xl font-bold pr-2">{book.metadata.title}</Text>
 
               {/* Authors */}
-              {book.metadata.authors && book.metadata.authors.length > 0 && (
-                <View>
-                  <Text className="text-sm text-muted-foreground">
-                    {book.metadata.authors.map((author) => author.name).join(', ')}
-                  </Text>
-                </View>
+              {!!book.metadata.authors.length && (
+                <Text className="text-sm text-muted-foreground">
+                  {book.metadata.authors.map((author) => author.name).join(', ')}
+                </Text>
               )}
 
               {/* Release Date */}
@@ -104,12 +92,10 @@ export default function BookScreen() {
               )}
 
               {/* Read Button */}
-              <Link href={`/book/${id}/read?local=${local ?? 'false'}`} asChild>
-                <Button className="mt-auto self-start">
-                    <Icon as={BookOpenIcon} className="text-black" size={20} />
-                  <Text>Read</Text>
-                </Button>
-              </Link>
+              <Button className="mt-auto self-start">
+                <Icon as={DownloadIcon} className="text-black" size={20} />
+                <Text>Download</Text>
+              </Button>
             </View>
           </View>
 

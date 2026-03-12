@@ -15,6 +15,7 @@ export default function BrowseLayout() {
         />
         <Stack.Screen name="library/[id]" options={{ header: Header }} />
         <Stack.Screen name="series/[id]" options={{ header: Header }} />
+        <Stack.Screen name="book/[id]" options={{ header: Header }} />
       </Stack>
     );
 }

@@ -81,7 +81,7 @@ export default function LibraryScreen() {
       <Stack.Screen 
         options={{ 
           title: library?.name || "", 
-          headerTitle: library?.name ?? (() => (<Spinner />))
+          headerTitle: library?.name ?? (() => (<Spinner />)),
         }} 
       />
       <FlashList

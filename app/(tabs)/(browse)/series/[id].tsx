@@ -2,7 +2,6 @@ import { BookCard } from '@/components/book-card';
 import { Text } from '@/components/ui/text';
 import { fetch, useApiInfiniteQuery, useApiQuery } from '@/lib/api';
 import { Book } from '@/lib/types/book';
-import { Library } from '@/lib/types/library';
 import { paginatedResponse } from '@/lib/types/paginatedResponse';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
@@ -79,7 +78,7 @@ export default function SeriesScreen() {
     <View className="flex-1">
       <Stack.Screen options={{ 
         title: series?.name || "",
-        headerTitle: series?.name ?? (() => (<Spinner />))
+        headerTitle: series?.name ?? (() => (<Spinner />)),
       }} />
       <FlashList
         data={allBooks}
