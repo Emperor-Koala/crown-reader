@@ -33,7 +33,7 @@ export function BookCard({ book, className, contentContainerClassName, offline }
               source={
                 offline
                   ? { 
-                    uri: Paths.join(Paths.document, book.id, 'thumbnail.jpg')
+                    uri: Paths.join(Paths.document, `${book.id}.jpg`)
                   }
                   : {
                     uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
