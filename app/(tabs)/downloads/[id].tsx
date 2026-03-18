@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { fetch, useApiQuery } from '@/lib/api';
 import { Book } from '@/lib/types/book';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -10,6 +9,7 @@ import { useServerStore } from '@/lib/store';
 import { Icon } from '@/components/ui/icon';
 import { DownloadIcon } from 'lucide-react-native';
 import { Spinner } from '@/components/ui/spinner';
+import { useQuery } from '@tanstack/react-query';
 
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string; }>();
@@ -19,15 +19,10 @@ export default function BookScreen() {
   );
 
   // Fetch book details
-  const { data: book, isLoading, error } = useApiQuery({
+  const { data: book, isLoading, error } = useQuery({
     queryKey: ['book', id],
     queryFn: async () => {
-      const response = await fetch(`/api/v1/books/${id}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch book');
-      }
-      const json = await response.json();
-      return Book.parse(json);
+      return Book.parse({});
     },
     enabled: !!id,
   });
