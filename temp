@@ -1,0 +1,102 @@
+
+
+  const { width, height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
+  // const columnSpacing = 75;
+
+  // TODO calculate column width based on device width
+
+  // const htmlString = `
+  // <html>
+  //   <head>
+  //     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  //     <style>
+  //     body { overflow: hidden; padding: 0; margin: 0; }
+  //     </style>
+  //   </head>
+  //   <body>
+  //   <iframe scrolling="no" style="width: 100%; padding: 0; margin: 0; height: 100vh; border: none; overflow: hidden;background-color: green; " srcdoc="<html>
+  //   <head>
+  //     <style>
+  //       p { margin: 20px 0; }
+  //       p:first-child { margin-top: 0; }
+
+  //       body {
+  //         height: 100vh;
+  //         width: ${width}px;
+  //         overflow-y: hidden;
+  //         margin: 0;
+  //         padding: 25px ${columnSpacing / 2}px;
+  //         box-sizing: border-box;
+  //         column-fill: auto;
+  //         column-width: ${width}px;
+  //         column-gap: ${columnSpacing}px;
+  //       }
+
+  //       body > section {
+  //         // width: ${width-columnSpacing}px;
+  //       }
+  //     </style>
+  //     <script>
+  //       function postMessage(message) {
+  //         window.parent.ReactNativeWebView.postMessage(JSON.stringify(message));
+  //       }
+
+  //       function nextPage() {
+  //         let body = document.querySelector('body > section');
+  //         postMessage(body.scrollWidth);
+  //         // if (body.scrollLeft+${width} > body.scrollWidth) {
+  //         //   postMessage({event: 'nextSection'});
+  //         //   return;
+  //         // }
+          
+  //         document.querySelector('body > section').scrollLeft += ${width};
+  //       }
+
+  //       document.addEventListener('click', (event) => {
+  //         postMessage({x: event.pageX, y: event.pageY, width: window.innerWidth, pwidth: window.parent.innerWidth});
+  //       });
+
+  //       window.parent.bframe = document;
+  //       document.nextPage = nextPage;
+  //     </script>
+  //   </head>
+  //   <body id=&quot;body&quot;>
+  //   <section>
+  //   <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam id facilisis risus. Nulla semper faucibus tellus, lacinia aliquet odio aliquet ut. Vestibulum sodales est in feugiat volutpat. Praesent mi diam, laoreet in lacus id, malesuada faucibus dui. Praesent faucibus augue eget quam malesuada commodo. Phasellus vel erat ut metus accumsan mollis. Maecenas sit amet nibh sapien. Cras gravida convallis accumsan. In sollicitudin justo et aliquam tristique. Morbi sagittis elementum nulla ultrices tempor.</p>
+  //     <p>Donec odio est, egestas sit amet nunc vitae, hendrerit scelerisque nisi. Praesent tristique ex at ante molestie, a convallis magna facilisis. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Praesent ac nibh non dui porttitor tincidunt. Morbi tristique vulputate feugiat. Etiam ipsum justo, mattis posuere sem quis, pellentesque consequat leo. Vestibulum auctor accumsan felis. Integer gravida leo lectus, ac congue nulla mollis in. Nam nec mauris nibh. Sed vel tempus orci. Etiam neque sapien, venenatis eu elit eget, hendrerit pretium sem. Nulla nec justo vitae quam faucibus sodales. In pulvinar elit at dolor porttitor, id vehicula purus placerat.</p>
+  //     <p>Cras eu pellentesque neque. Sed vel eros nec sapien efficitur suscipit. Nam eu malesuada justo. Maecenas maximus ultricies mauris at efficitur. Aliquam nec lacus lectus. Proin vestibulum posuere dignissim. Cras aliquet finibus ligula, nec sollicitudin ex vestibulum et. Vivamus et justo molestie, convallis augue eu, vulputate turpis.</p>
+  //     <p>Nulla maximus leo non eros aliquam maximus. Mauris consequat tincidunt condimentum. Nullam eu dolor placerat, tempus ligula eget, feugiat metus. Integer rhoncus tristique diam sed rutrum. Integer in ligula velit. Sed lacinia scelerisque vulputate. Nullam gravida est et felis eleifend vulputate. Suspendisse ut risus vitae purus consequat facilisis.</p>
+  //     <p>Vivamus pretium non quam eget dictum. Integer ac erat semper, consequat odio a, dapibus ipsum. Vestibulum hendrerit lacinia pharetra. Aenean et ullamcorper quam. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Donec sem nibh, sagittis ut volutpat ut, tincidunt ac quam. Fusce tempus libero laoreet enim tempor congue. Maecenas sed metus vel odio sodales porta. Mauris nec pretium metus. Vivamus vitae pulvinar quam, id lacinia nunc. Vivamus venenatis placerat lacus quis sodales. </p>
+  //     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam id facilisis risus. Nulla semper faucibus tellus, lacinia aliquet odio aliquet ut. Vestibulum sodales est in feugiat volutpat. Praesent mi diam, laoreet in lacus id, malesuada faucibus dui. Praesent faucibus augue eget quam malesuada commodo. Phasellus vel erat ut metus accumsan mollis. Maecenas sit amet nibh sapien. Cras gravida convallis accumsan. In sollicitudin justo et aliquam tristique. Morbi sagittis elementum nulla ultrices tempor.</p>
+  //     <p>Donec odio est, egestas sit amet nunc vitae, hendrerit scelerisque nisi. Praesent tristique ex at ante molestie, a convallis magna facilisis. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Praesent ac nibh non dui porttitor tincidunt. Morbi tristique vulputate feugiat. Etiam ipsum justo, mattis posuere sem quis, pellentesque consequat leo. Vestibulum auctor accumsan felis. Integer gravida leo lectus, ac congue nulla mollis in. Nam nec mauris nibh. Sed vel tempus orci. Etiam neque sapien, venenatis eu elit eget, hendrerit pretium sem. Nulla nec justo vitae quam faucibus sodales. In pulvinar elit at dolor porttitor, id vehicula purus placerat.</p>
+  //     <p>Cras eu pellentesque neque. Sed vel eros nec sapien efficitur suscipit. Nam eu malesuada justo. Maecenas maximus ultricies mauris at efficitur. Aliquam nec lacus lectus. Proin vestibulum posuere dignissim. Cras aliquet finibus ligula, nec sollicitudin ex vestibulum et. Vivamus et justo molestie, convallis augue eu, vulputate turpis.</p>
+  //     <p>Nulla maximus leo non eros aliquam maximus. Mauris consequat tincidunt condimentum. Nullam eu dolor placerat, tempus ligula eget, feugiat metus. Integer rhoncus tristique diam sed rutrum. Integer in ligula velit. Sed lacinia scelerisque vulputate. Nullam gravida est et felis eleifend vulputate. Suspendisse ut risus vitae purus consequat facilisis.</p>
+  //     <p>Vivamus pretium non quam eget dictum. Integer ac erat semper, consequat odio a, dapibus ipsum. Vestibulum hendrerit lacinia pharetra. Aenean et ullamcorper quam. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Donec sem nibh, sagittis ut volutpat ut, tincidunt ac quam. Fusce tempus libero laoreet enim tempor congue. Maecenas sed metus vel odio sodales porta. Mauris nec pretium metus. Vivamus vitae pulvinar quam, id lacinia nunc. Vivamus venenatis placerat lacus quis sodales. </p>
+  //     </section>
+  //     </body>
+  //     </html>">
+  //     </iframe>
+  //     </body>
+  //     </html>
+  // `;
+  // const htmlString = "<h1>Hello World</h1>"
+
+  // const webview = useRef<WebView>(null);
+
+  // const onSwipeEnd = useCallback((e: GestureStateChangeEvent<PanGestureHandlerEventPayload>) => {
+  //   if (e.velocityX < 0) {
+  //     // webview.current?.postMessage("test");
+  //     webview.current?.injectJavaScript(`window.bframe.nextPage();`);
+  //   } else {
+  //     webview.current?.injectJavaScript(`window.ReactNativeWebView.postMessage('testB')`);
+
+  //   }
+  //   // ref.current?.injectJavaScript();
+  // }, [webview.current]);
+
+  const swipeGesture = Gesture.Pan()
+    // .activeOffsetX(width/5)
+    .minDistance(width/5)
+    .onEnd(() => {})
+    .runOnJS(true);

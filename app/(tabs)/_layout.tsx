@@ -29,9 +29,7 @@ export default function TabLayout() {
         options={{
           title: 'Downloads',
           tabBarIcon: ({ color }) => <Icon as={DownloadIcon} color={color} className="size-5" />,
-          headerStyle: Platform.OS === 'ios' ? { height: 112 } : {},
-          headerRightContainerStyle: { paddingRight: 12 },
-          headerRight: ServerSelectorButton,
+          headerShown: false,
         }}
       />
     </Tabs>

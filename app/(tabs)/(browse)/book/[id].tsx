@@ -3,7 +3,7 @@ import { Text } from '@/components/ui/text';
 import { fetch, useApiQuery } from '@/lib/api';
 import { Book } from '@/lib/types/book';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
 import { useServerStore } from '@/lib/store';
@@ -16,11 +16,7 @@ import { useMutation } from '@tanstack/react-query';
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string; }>();
   const [isExpanded, setIsExpanded] = useState(false);
-  const {selected, server} = useServerStore((state) => ({
-    selected: state.selectedServer,
-    server: state.selectedServer ? state.availableServers[state.selectedServer] : null
-  })
-  );
+  const server = useServerStore((state) => (state.selectedServer ? state.availableServers[state.selectedServer] : null));
 
   // Fetch book details
   const { data: book, isLoading, error } = useApiQuery({
@@ -32,46 +28,32 @@ export default function BookScreen() {
       }
       const json = await response.json();
       const book = Book.parse(json);
-      return {
-        ...book,
-        localFiles: {
-          data: new File(Paths.document, `${id}.json`),
-          book: new File(Paths.document, `${id}.${Paths.extname(book.url)}`),
-        },
-      };
+      return book
     },
     enabled: !!id,
   });
+
+  const manifestFile = useMemo(() => new File(Paths.document, `${id}.json`), []);
+  const bookFile = useMemo(() => !!book ? new File(Paths.document, `${id}.${Paths.extname(book.url)}`) : null, [book]);
 
   const download = useMutation({
     mutationFn: async () => {
       if (!book) throw new Error('Book data not yet loaded');
       
-      const {localFiles, ...bookData} = book;
-      
-      if (localFiles.data.exists) {
-        book.localFiles.data.delete();
+      if (manifestFile.exists) {
+        manifestFile.delete();
       }
       
-      if (localFiles.book.exists) {
-        book.localFiles.book.delete();
+      if (bookFile?.exists) {
+        bookFile?.delete();
       }
 
-      const dataFile = new File(Paths.document, `${id}.json`);
-      dataFile.create();
-      dataFile.write(JSON.stringify(bookData));
+      manifestFile.create();
+      manifestFile.write(JSON.stringify(book));
 
       const response = await fetch(`/api/v1/books/${book.id}/file`);
-      const bookFile = new File(Paths.document, `${id}.${Paths.extname(book.url)}`);
-      bookFile.write(await response.bytes());
-
-      return {dataFile, bookFile};
-    },
-    onSuccess: ({dataFile, bookFile}, _, __, { client }) => {
-      client.setQueryData(
-        [selected, 'book', id],
-        (prev: NonNullable<typeof book>) => ({...prev, localFiles: { data: dataFile, book: bookFile }}),
-      );
+      bookFile?.create();
+      bookFile?.write(await response.bytes());
     },
     onError: () => {
       // TODO alert failed
@@ -99,7 +81,7 @@ export default function BookScreen() {
   const synopsis = book.metadata.summary?.trim();
   const truncatedSynopsis = synopsis && synopsis.length > 300 ? synopsis.substring(0, 300) + '...' : synopsis;
 
-  const isDownloaded = book.localFiles.data.exists && book.localFiles.book.exists;
+  const isDownloaded = manifestFile.exists && bookFile?.exists;
 
   return (
     <View className="flex-1">
@@ -140,7 +122,7 @@ export default function BookScreen() {
               )}
 
               {/* Read Button */}
-              {isDownloaded ? (
+              {/* {isDownloaded ? ( */}
                 <View className="flex-row gap-2">
                   <Link href={`/read/${id}`} asChild>
                     <Button className="mt-auto self-start">
@@ -153,12 +135,12 @@ export default function BookScreen() {
                     <Text>Delete</Text>
                   </Button>
                 </View>
-              ) : (
+              {/* ) : (
                 <Button className="mt-auto self-start">
                   <Icon as={DownloadIcon} className="text-black" size={20} />
                   <Text>Download</Text>
                 </Button>
-              )}
+              )} */}
             </View>
           </View>
 

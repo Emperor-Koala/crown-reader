@@ -11,7 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { Platform, View } from 'react-native';
 import { Text } from '@/components/ui/text';
-import Header from '@/components/ui/nav-header';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -26,32 +26,34 @@ export default function RootLayout() {
   const { colorScheme } = useColorScheme();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="book" options={{ headerShown: false}} />
-          <Stack.Screen
-            name="server-selector"
-            options={{
-              presentation: 'modal',
-              title: 'Select Server',
-              headerRight: CloseModalButton,
-            }}
-          />
-          <Stack.Screen
-            name="server-form"
-            options={{
-              presentation: 'modal',
-              title: 'Server Configuration',
-              headerRight: CloseModalButton,
-            }}
-          />
-        </Stack>
-        <PortalHost />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="read/[id]" options={{ headerShown: false}} />
+            <Stack.Screen
+              name="server-selector"
+              options={{
+                presentation: 'modal',
+                title: 'Select Server',
+                headerRight: CloseModalButton,
+              }}
+            />
+            <Stack.Screen
+              name="server-form"
+              options={{
+                presentation: 'modal',
+                title: 'Server Configuration',
+                headerRight: CloseModalButton,
+              }}
+            />
+          </Stack>
+          <PortalHost />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 
