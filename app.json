@@ -1,13 +1,12 @@
 {
   "expo": {
-    "name": "ekreader-neo",
-    "slug": "ekreader-neo",
+    "name": "CrownReader",
+    "slug": "crown-reader",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ekreader-neo",
+    "scheme": "crown-reader",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
@@ -20,7 +19,6 @@
       "supportsTablet": true
     },
     "android": {
-      "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
