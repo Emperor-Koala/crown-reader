@@ -1,8 +1,10 @@
-import { Text } from '@/components/ui/text';
+import { Paths, File } from 'expo-file-system';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
+import { ReadiumView } from 'react-native-readium';
 
 export default function BookReadScreen() {
-
+  const { id } = useLocalSearchParams<{ id: string; }>();
   /*
     Ideas for how to render the pages:
     1. Take advantage of scroll position and margins/padding. Use ScrollView:
@@ -27,7 +29,8 @@ export default function BookReadScreen() {
 
   return (
     <View className="flex-1 items-center justify-center">
-      <Text>Book reader will be implemented here</Text>
+      <Stack.Screen options={{headerShown: true}} />
+      <ReadiumView file={{url: new File(Paths.document, `${id}.epub`).uri}} preferences={{}} />
     </View>
   );
 }

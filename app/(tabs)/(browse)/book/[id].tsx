@@ -122,7 +122,7 @@ export default function BookScreen() {
               )}
 
               {/* Read Button */}
-              {/* {isDownloaded ? ( */}
+              {isDownloaded ? (
                 <View className="flex-row gap-2">
                   <Link href={`/read/${id}`} asChild>
                     <Button className="mt-auto self-start">
@@ -135,12 +135,12 @@ export default function BookScreen() {
                     <Text>Delete</Text>
                   </Button>
                 </View>
-              {/* ) : (
-                <Button className="mt-auto self-start">
+              ) : (
+                <Button onPress={() => download.mutate()} className="mt-auto self-start">
                   <Icon as={DownloadIcon} className="text-black" size={20} />
                   <Text>Download</Text>
                 </Button>
-              )} */}
+              )}
             </View>
           </View>
 
