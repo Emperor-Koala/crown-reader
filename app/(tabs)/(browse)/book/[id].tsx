@@ -34,7 +34,7 @@ export default function BookScreen() {
   });
 
   const manifestFile = useMemo(() => new File(Paths.document, `${id}.json`), []);
-  const bookFile = useMemo(() => !!book ? new File(Paths.document, `${id}.${Paths.extname(book.url)}`) : null, [book]);
+  const bookFile = useMemo(() => !!book ? new File(Paths.document, `${id}${Paths.extname(book.url)}`) : null, [book]);
 
   const download = useMutation({
     mutationFn: async () => {

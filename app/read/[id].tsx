@@ -29,8 +29,13 @@ export default function BookReadScreen() {
 
   return (
     <View className="flex-1 items-center justify-center">
-      <Stack.Screen options={{headerShown: true}} />
-      <ReadiumView file={{url: new File(Paths.document, `${id}.epub`).uri}} preferences={{}} />
+      <Stack.Screen options={{ headerShown: true, headerTitle: "" }} />
+      <ReadiumView 
+        file={{
+          url: Paths.join(Paths.document, `${id}.epub`)
+        }} 
+        preferences={{}}
+      />
     </View>
   );
 }
