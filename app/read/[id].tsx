@@ -1,9 +1,9 @@
 import { Paths } from 'expo-file-system';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { ReadiumView } from 'react-native-readium';
+import { Locator, ReadiumView } from 'react-native-readium';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function BookReadScreen() {
@@ -19,6 +19,11 @@ export default function BookReadScreen() {
     })
     .maxDistance(10)
     .runOnJS(true);
+
+  const onLocationChange = useCallback((location: Locator) => {
+    // TODO store locator in persistent local storage, load locator on component mount. 
+    // Use to show reading progression in-app. Potentially sync reading progression with Komga?
+  }, []);
 
   return (
     <GestureDetector gesture={Gesture.Exclusive(tapGesture)}>
@@ -36,6 +41,7 @@ export default function BookReadScreen() {
         <ReadiumView
           key={id}
           file={{ url: Paths.join(Paths.document, `${id}.epub`) }}
+          onLocationChange={onLocationChange}
           preferences={{}}
         />
       </SafeAreaView>

@@ -7,7 +7,7 @@ import z from "zod/v4";
 import { Image } from "./ui/image";
 import { useServerStore } from "@/lib/store";
 import { Link } from "expo-router";
-import { Paths } from "expo-file-system";
+import { Paths, File } from "expo-file-system";
 
 interface BookCardProps {
   book: z.infer<typeof Book>;

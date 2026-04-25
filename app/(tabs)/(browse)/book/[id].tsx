@@ -34,19 +34,14 @@ export default function BookScreen() {
   });
 
   const manifestFile = useMemo(() => new File(Paths.document, `${id}.json`), []);
+  const coverFile = useMemo(() => new File(Paths.document, `${id}.jpg`), []);
   const bookFile = useMemo(() => !!book ? new File(Paths.document, `${id}${Paths.extname(book.url)}`) : null, [book]);
 
   const download = useMutation({
     mutationFn: async () => {
       if (!book) throw new Error('Book data not yet loaded');
-      
-      if (manifestFile.exists) {
-        manifestFile.delete();
-      }
-      
-      if (bookFile?.exists) {
-        bookFile?.delete();
-      }
+
+      await remove.mutateAsync();
 
       manifestFile.create();
       manifestFile.write(JSON.stringify(book));
@@ -54,10 +49,37 @@ export default function BookScreen() {
       const response = await fetch(`/api/v1/books/${book.id}/file`);
       bookFile?.create();
       bookFile?.write(await response.bytes());
+
+      const coverResponse = await fetch(`/api/v1/books/${book.id}/thumbnail`);
+      coverFile.create();
+      coverFile.write(await coverResponse.bytes());
+    },
+    onSuccess: (_, __, ___, { client }) => {
+      client.refetchQueries({
+        exact: true,
+        queryKey: ['savedBooks'],
+      });
     },
     onError: () => {
       // TODO alert failed
     }
+  });
+
+  const remove = useMutation({
+    mutationFn: async () => {
+      if (manifestFile.exists) manifestFile.delete();
+      if (bookFile?.exists) bookFile?.delete();
+      if (coverFile.exists) coverFile.delete();
+    },
+    onSuccess: (_, __, ___, { client }) => {
+      client.refetchQueries({
+        exact: true,
+        queryKey: ['savedBooks'],
+      });
+    },
+    onError: () => {
+      // TODO alert failed
+    },
   });
 
   if (isLoading) {
@@ -130,7 +152,7 @@ export default function BookScreen() {
                       <Text>Read</Text>
                     </Button>
                   </Link>
-                  <Button className="mt-auto self-start">
+                  <Button onPress={() => remove.mutate()} className="mt-auto self-start">
                     <Icon as={Trash2Icon} className="text-black" size={20} />
                     <Text>Delete</Text>
                   </Button>
