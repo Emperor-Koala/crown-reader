@@ -1,28 +1,25 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Book } from '@/lib/types/book';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
-import { useServerStore } from '@/lib/store';
 import { Icon } from '@/components/ui/icon';
-import { DownloadIcon } from 'lucide-react-native';
+import { BookOpenIcon, Trash2Icon } from 'lucide-react-native';
 import { Spinner } from '@/components/ui/spinner';
 import { useQuery } from '@tanstack/react-query';
+import { File, Paths } from 'expo-file-system';
 
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string; }>();
   const [isExpanded, setIsExpanded] = useState(false);
-  const server = useServerStore((state) =>
-    state.selectedServer ? state.availableServers[state.selectedServer] : null
-  );
 
   // Fetch book details
   const { data: book, isLoading, error } = useQuery({
     queryKey: ['book', id],
     queryFn: async () => {
-      return Book.parse({});
+      return Book.parse(JSON.parse(await new File(Paths.document, `${id}.json`).text()));
     },
     enabled: !!id,
   });
@@ -43,117 +40,118 @@ export default function BookScreen() {
     );
   }
 
-  const credentials = `${server?.email}:${server?.password}`;
-  const encoded = btoa(credentials);
   const synopsis = book.metadata.summary?.trim();
   const truncatedSynopsis = synopsis && synopsis.length > 300 ? synopsis.substring(0, 300) + '...' : synopsis;
 
   return (
-    <View className="flex-1">
-      <Stack.Screen options={{ title: book.metadata.title }} />
-      <ScrollView className="flex-1" contentContainerClassName="flex-1">
-        <View className="px-4 py-4">
-          {/* Header - Thumbnail and Info */}
-          <View className="flex-row gap-4 mb-6">
-            {/* Thumbnail - Left */}
-            <View className="w-2/5">
-              <Image
-                source={{
-                    uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
-                    headers: { Authorization: `Basic ${encoded}` },
-                }}
-                placeholder={require('@/assets/images/icon.png')}
-                className="aspect-[0.7] w-full rounded-md bg-neutral-500"
-                placeholderContentFit="contain"
-              />
-            </View>
+    <ScrollView contentContainerClassName="p-4">
+      <Stack.Screen options={{ title: '' }} />
+      {/* Header - Thumbnail and Info */}
+      <View className="mb-6 flex-row gap-4">
+        {/* Thumbnail - Left */}
+        <View className="w-2/5">
+          <Image
+            source={{ uri: Paths.join(Paths.document, `${book.id}.jpg`) }}
+            placeholder={require('@/assets/images/icon.png')}
+            className="aspect-[0.7] w-full rounded-md bg-neutral-500"
+            placeholderContentFit="contain"
+          />
+        </View>
 
-            {/* Title, Author, Release Date, and Read Button - Right */}
-            <View className="flex-1 gap-3">
-              <Text className="text-xl font-bold pr-2">{book.metadata.title}</Text>
+        {/* Title, Author, Release Date, and Read Button - Right */}
+        <View className="flex-1 gap-3">
+          <Text className="pr-2 text-xl font-bold">{book.metadata.title}</Text>
 
-              {/* Authors */}
-              {!!book.metadata.authors.length && (
-                <Text className="text-sm text-muted-foreground">
-                  {book.metadata.authors.map((author) => author.name).join(', ')}
-                </Text>
-              )}
+          {/* Authors */}
+          {!!book.metadata.authors.length && (
+            <Text className="text-sm text-muted-foreground">
+              {book.metadata.authors.map((author) => author.name).join(', ')}
+            </Text>
+          )}
 
-              {/* Release Date */}
-              {book.metadata.releaseDate && (
-                <Text className="text-xs text-muted-foreground">
-                  {new Date(book.metadata.releaseDate).toLocaleDateString()}
-                </Text>
-              )}
+          {/* Release Date */}
+          {book.metadata.releaseDate && (
+            <Text className="text-xs text-muted-foreground">
+              {new Date(book.metadata.releaseDate).toLocaleDateString()}
+            </Text>
+          )}
 
-              {/* Read Button */}
+          {/* Read Button */}
+          <View className="flex-row gap-2">
+            <Link href={`/read/${id}`} asChild>
               <Button className="mt-auto self-start">
-                <Icon as={DownloadIcon} className="text-black" size={20} />
-                <Text>Download</Text>
+                <Icon as={BookOpenIcon} className="text-black" size={20} />
+                <Text>Read</Text>
               </Button>
-            </View>
+            </Link>
+            {/* <Button onPress={() => remove.mutate()} className="mt-auto self-start">
+              <Icon as={Trash2Icon} className="text-black" size={20} />
+              <Text>Delete</Text>
+            </Button> */}
           </View>
+        </View>
+      </View>
 
-          {/* Synopsis/Description */}
-          {synopsis && (
-            <View className="mb-6">
-              <Text className="text-sm font-semibold mb-2">Description</Text>
-              <Text className="text-sm leading-5 text-muted-foreground">
-                {isExpanded ? synopsis : truncatedSynopsis}
-              </Text>
-              {synopsis.length > 300 && (
-                <Button
-                  variant="link"
-                  onPress={() => setIsExpanded(!isExpanded)}
-                  className="self-start mt-2">
-                  <Text className="text-primary">{isExpanded ? 'Show Less' : 'Show More'}</Text>
-                </Button>
-              )}
+      {/* Synopsis/Description */}
+      {synopsis && (
+        <View className="mb-6">
+          <Text className="mb-2 text-sm font-semibold">Description</Text>
+          <Text className="text-sm leading-5 text-muted-foreground">
+            {isExpanded ? synopsis : truncatedSynopsis}
+          </Text>
+          {synopsis.length > 300 && (
+            <Button
+              variant="link"
+              onPress={() => setIsExpanded(!isExpanded)}
+              className="mt-2 self-start">
+              <Text className="text-primary">{isExpanded ? 'Show Less' : 'Show More'}</Text>
+            </Button>
+          )}
+        </View>
+      )}
+
+      {/* Metadata */}
+      <View>
+        <Text className="mb-3 text-sm font-semibold">Information</Text>
+        <View className="gap-2">
+          {book.size && (
+            <View className="flex-row gap-2">
+              <Text className="w-20 flex-shrink-0 text-xs text-muted-foreground">Size:</Text>
+              <Text className="text-xs text-foreground">{book.size}</Text>
             </View>
           )}
 
-          {/* Metadata */}
-          <View>
-            <Text className="text-sm font-semibold mb-3">Information</Text>
-            <View className="gap-2">
-              {book.size && (
-                <View className="flex-row gap-2">
-                  <Text className="text-xs text-muted-foreground flex-shrink-0 w-20">Size:</Text>
-                  <Text className="text-xs text-foreground">{book.size}</Text>
-                </View>
-              )}
-
-              {book.media?.mediaType && (
-                <View className="flex-row gap-2">
-                  <Text className="text-xs text-muted-foreground flex-shrink-0 w-20">Format:</Text>
-                  <Text className="text-xs text-foreground">{book.media.mediaType}</Text>
-                </View>
-              )}
-
-              {book.metadata.isbn && (
-                <View className="flex-row gap-2">
-                  <Text className="text-xs text-muted-foreground flex-shrink-0 w-20">ISBN:</Text>
-                  <Text className="text-xs text-foreground">{book.metadata.isbn}</Text>
-                </View>
-              )}
-
-              {book.metadata.tags && book.metadata.tags.length > 0 && (
-                <View className="flex-row gap-2">
-                  <Text className="text-xs text-muted-foreground flex-shrink-0 w-20">Tags:</Text>
-                  <Text className="text-xs text-foreground flex-wrap">{book.metadata.tags.join(', ')}</Text>
-                </View>
-              )}
-
-              {book.media?.pagesCount && (
-                <View className="flex-row gap-2">
-                  <Text className="text-xs text-muted-foreground flex-shrink-0 w-20">Pages:</Text>
-                  <Text className="text-xs text-foreground">{book.media.pagesCount}</Text>
-                </View>
-              )}
+          {book.media?.mediaType && (
+            <View className="flex-row gap-2">
+              <Text className="w-20 flex-shrink-0 text-xs text-muted-foreground">Format:</Text>
+              <Text className="text-xs text-foreground">{book.media.mediaType}</Text>
             </View>
-          </View>
+          )}
+
+          {book.metadata.isbn && (
+            <View className="flex-row gap-2">
+              <Text className="w-20 flex-shrink-0 text-xs text-muted-foreground">ISBN:</Text>
+              <Text className="text-xs text-foreground">{book.metadata.isbn}</Text>
+            </View>
+          )}
+
+          {book.metadata.tags && book.metadata.tags.length > 0 && (
+            <View className="flex-row gap-2">
+              <Text className="w-20 flex-shrink-0 text-xs text-muted-foreground">Tags:</Text>
+              <Text className="flex-wrap text-xs text-foreground">
+                {book.metadata.tags.join(', ')}
+              </Text>
+            </View>
+          )}
+
+          {book.media?.pagesCount && (
+            <View className="flex-row gap-2">
+              <Text className="w-20 flex-shrink-0 text-xs text-muted-foreground">Pages:</Text>
+              <Text className="text-xs text-foreground">{book.media.pagesCount}</Text>
+            </View>
+          )}
         </View>
-      </ScrollView>
-    </View>
+      </View>
+    </ScrollView>
   );
 }
