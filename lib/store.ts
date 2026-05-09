@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from 'zustand';
 import { createJSONStorage, persist } from "zustand/middleware";
-import { Preferences as ReaderPreferences } from "react-native-readium";
+import { Locator, Preferences as ReaderPreferences } from "react-native-readium";
 
 
 export interface Server {
@@ -59,8 +59,8 @@ export const useServerStore = create<ServerStore>()(
     {
       name: "server-list-storage",
       storage: createJSONStorage(() => AsyncStorage)
-    }
-  )
+    },
+  ),
 );
 
 interface ReaderSettingsStore {
@@ -112,6 +112,29 @@ export const useReaderSettings = create<ReaderSettingsStore>()(
     {
       name: 'reader-settings-storage',
       storage: createJSONStorage(() => AsyncStorage),
-    }
-  )
+    },
+  ),
+);
+
+interface BookProgressStore {
+  setProgress: (id: string, locator: Locator) => void;
+  books: {
+    [id: string]: Locator;
+  }
+}
+
+export const useBookProgress = create<BookProgressStore>()(
+  persist(
+    (set) => ({
+      books: {},
+      setProgress: (id: string, locator: Locator) => 
+        set(({books}) => ({
+          books: { ...books, [id]: locator },
+        })),
+    }),
+    {
+      name: 'book-progress-store',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
 );
