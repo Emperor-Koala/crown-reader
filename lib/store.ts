@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from 'zustand';
 import { createJSONStorage, persist } from "zustand/middleware";
 import { Locator, Preferences as ReaderPreferences } from "react-native-readium";
-
+import crypto from 'expo-crypto';
 
 export interface Server {
   name: string;
@@ -26,7 +26,7 @@ export const useServerStore = create<ServerStore>()(
       availableServers: {},
       selectedServer: null as string | null,
 
-      addServer: (key: string, server: Server) =>
+      addServer: (key, server) =>
         set((state) => ({
           availableServers: {
               ...state.availableServers,
@@ -34,7 +34,7 @@ export const useServerStore = create<ServerStore>()(
           },
         })),
 
-      removeServer: (key: string) =>
+      removeServer: (key) =>
         set((state) => {
           const { [key]: _removed, ...rest } = state.availableServers;
           return {
@@ -43,7 +43,7 @@ export const useServerStore = create<ServerStore>()(
           };
         }),
 
-      editServer: (key: string, server: Server) =>
+      editServer: (key, server) =>
         set((state) => ({
           availableServers: {
               ...state.availableServers,
@@ -51,7 +51,7 @@ export const useServerStore = create<ServerStore>()(
           },
         })),
 
-      selectServer: (key: string | null) =>
+      selectServer: (key) =>
         set(() => ({
           selectedServer: key,
         })),
@@ -84,27 +84,27 @@ export const useReaderSettings = create<ReaderSettingsStore>()(
         pageMargins: 1,
         paragraphSpacing: 1,
       },
-      setTheme: (theme: ReaderPreferences['theme']) =>
+      setTheme: (theme) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, theme },
         })),
-      setFontFamily: (fontFamily: ReaderPreferences['fontFamily']) =>
+      setFontFamily: (fontFamily) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, fontFamily },
         })),
-      setFontSize: (fontSize: ReaderPreferences['fontSize']) =>
+      setFontSize: (fontSize) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, fontSize },
         })),
-      setLineHeight: (lineHeight: ReaderPreferences['lineHeight']) =>
+      setLineHeight: (lineHeight) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, lineHeight },
         })),
-      setPageMargins: (pageMargins: ReaderPreferences['pageMargins']) =>
+      setPageMargins: (pageMargins) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, pageMargins },
         })),
-      setParagraphSpacing: (paragraphSpacing: ReaderPreferences['paragraphSpacing']) =>
+      setParagraphSpacing: (paragraphSpacing) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, paragraphSpacing },
         })),
@@ -117,17 +117,15 @@ export const useReaderSettings = create<ReaderSettingsStore>()(
 );
 
 interface BookProgressStore {
+  books: Record<string, Locator>;
   setProgress: (id: string, locator: Locator) => void;
-  books: {
-    [id: string]: Locator;
-  }
 }
 
 export const useBookProgress = create<BookProgressStore>()(
   persist(
     (set) => ({
       books: {},
-      setProgress: (id: string, locator: Locator) => 
+      setProgress: (id, locator) => 
         set(({books}) => ({
           books: { ...books, [id]: locator },
         })),
@@ -136,5 +134,42 @@ export const useBookProgress = create<BookProgressStore>()(
       name: 'book-progress-store',
       storage: createJSONStorage(() => AsyncStorage),
     },
+  ),
+);
+
+export interface BookmarksStore {
+  books: Record<string, (Locator & { key: string })[] >;
+  addBookmark: (id: string, locator: Locator) => void;
+  removeBookmark: (id: string, key: string) => void;
+}
+
+export const useBookmarks = create<BookmarksStore>()(
+  persist(
+    (set) => ({
+      books: {},
+      addBookmark: (id, locator) => {
+        const key = crypto.randomUUID();
+        set(({books}) => ({
+          books: {
+            ...books,
+            [id]: [
+              ...books[id],
+              { key, ...locator },
+            ],
+          },
+        }));
+      },
+      removeBookmark: (id, key) => 
+        set(({books}) => ({
+          books: {
+            ...books,
+            [id]: books[id].filter((mark) => mark.key !== key),
+          },
+        })),
+    }),
+    {
+      name: 'book-bookmarks-store',
+      storage: createJSONStorage(() => AsyncStorage),
+    }
   ),
 );
