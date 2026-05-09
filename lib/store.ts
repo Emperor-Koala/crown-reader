@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from 'zustand';
 import { createJSONStorage, persist } from "zustand/middleware";
+import { Preferences as ReaderPreferences } from "react-native-readium";
 
 
 export interface Server {
@@ -58,6 +59,59 @@ export const useServerStore = create<ServerStore>()(
     {
       name: "server-list-storage",
       storage: createJSONStorage(() => AsyncStorage)
+    }
+  )
+);
+
+interface ReaderSettingsStore {
+  preferences: ReaderPreferences;
+  setTheme: (theme: ReaderPreferences['theme']) => void;
+  setFontFamily: (theme: ReaderPreferences['fontFamily']) => void;
+  setFontSize: (theme: ReaderPreferences['fontSize']) => void;
+  setLineHeight: (theme: ReaderPreferences['lineHeight']) => void;
+  setPageMargins: (theme: ReaderPreferences['pageMargins']) => void;
+  setParagraphSpacing: (theme: ReaderPreferences['paragraphSpacing']) => void;
+}
+
+export const useReaderSettings = create<ReaderSettingsStore>()(
+  persist(
+    (set) => ({
+      preferences: {
+        theme: 'light',
+        fontFamily: 'sans-serif',
+        fontSize: 12,
+        lineHeight: 1.495,
+        pageMargins: 1,
+        paragraphSpacing: 1,
+      },
+      setTheme: (theme: ReaderPreferences['theme']) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, theme },
+        })),
+      setFontFamily: (fontFamily: ReaderPreferences['fontFamily']) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, fontFamily },
+        })),
+      setFontSize: (fontSize: ReaderPreferences['fontSize']) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, fontSize },
+        })),
+      setLineHeight: (lineHeight: ReaderPreferences['lineHeight']) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, lineHeight },
+        })),
+      setPageMargins: (pageMargins: ReaderPreferences['pageMargins']) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, pageMargins },
+        })),
+      setParagraphSpacing: (paragraphSpacing: ReaderPreferences['paragraphSpacing']) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, paragraphSpacing },
+        })),
+    }),
+    {
+      name: 'reader-settings-storage',
+      storage: createJSONStorage(() => AsyncStorage),
     }
   )
 );
