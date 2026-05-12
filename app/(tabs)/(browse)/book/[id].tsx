@@ -146,18 +146,18 @@ export default function BookScreen() {
             <View className="flex-row gap-2">
               <Link href={`/read/${id}`} asChild>
                 <Button className="mt-auto self-start">
-                  <Icon as={BookOpenIcon} className="text-black" size={20} />
+                  <Icon as={BookOpenIcon} className="text-white dark:text-black" size={20} />
                   <Text>Read</Text>
                 </Button>
               </Link>
               <Button onPress={() => remove.mutate()} className="mt-auto self-start">
-                <Icon as={Trash2Icon} className="text-black" size={20} />
+                <Icon as={Trash2Icon} className="text-white dark:text-black" size={20} />
                 <Text>Delete</Text>
               </Button>
             </View>
           ) : (
             <Button onPress={() => download.mutate()} className="mt-auto self-start">
-              <Icon as={DownloadIcon} className="text-black" size={20} />
+              <Icon as={DownloadIcon} className="text-white dark:text-black" size={20} />
               <Text>Download</Text>
             </Button>
           )}
@@ -175,7 +175,8 @@ export default function BookScreen() {
             <Button
               variant="link"
               onPress={() => setIsExpanded(!isExpanded)}
-              className="mt-2 self-start">
+              className="mt-2 self-start"
+            >
               <Text className="text-primary">{isExpanded ? 'Show Less' : 'Show More'}</Text>
             </Button>
           )}

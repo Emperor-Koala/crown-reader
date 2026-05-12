@@ -34,7 +34,7 @@ export function BrowseAllLibraries() {
   }
 
   return (
-    <View className="mb-6">
+    <View className="mb-6 px-4">
       <Text className="font-semibold text-base mb-3">Browse All</Text>
       <View className="gap-3">
         {data.map((library) => (

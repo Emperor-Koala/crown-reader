@@ -1,6 +1,8 @@
 import ServerSelectorButton from "@/components/serverSelectorButton";
+import ThemeToggleButton from "@/components/theme-toggle";
 import Header from "@/components/ui/nav-header";
 import { Stack } from "expo-router";
+import { View } from "react-native";
 
 export default function BrowseLayout() {
     return (
@@ -10,7 +12,12 @@ export default function BrowseLayout() {
           options={{
             title: 'Browse',
             header: Header,
-            headerRight: ServerSelectorButton,
+            headerRight: () => (
+              <View className="flex-row gap-x-2">
+                <ThemeToggleButton />
+                <ServerSelectorButton />
+              </View>
+            ),
           }}
         />
         <Stack.Screen name="library/[id]" options={{ header: Header }} />

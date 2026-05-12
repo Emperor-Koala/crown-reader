@@ -1,19 +1,20 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Book } from '@/lib/types/book';
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { Link, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/ui/icon';
 import { BookOpenIcon, Trash2Icon } from 'lucide-react-native';
 import { Spinner } from '@/components/ui/spinner';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
 
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string; }>();
   const [isExpanded, setIsExpanded] = useState(false);
+  const { canGoBack, goBack } = useNavigation();
 
   // Fetch book details
   const { data: book, isLoading, error } = useQuery({
@@ -22,6 +23,28 @@ export default function BookScreen() {
       return Book.parse(JSON.parse(await new File(Paths.document, `${id}.json`).text()));
     },
     enabled: !!id,
+  });
+  
+  const manifestFile = useMemo(() => new File(Paths.document, `${id}.json`), []);
+  const coverFile = useMemo(() => new File(Paths.document, `${id}.jpg`), []);
+  const bookFile = useMemo(() => !!book ? new File(Paths.document, `${id}${Paths.extname(book.url)}`) : null, [book]);
+
+  const remove = useMutation({
+    mutationFn: async () => {
+      if (manifestFile.exists) manifestFile.delete();
+      if (bookFile?.exists) bookFile?.delete();
+      if (coverFile.exists) coverFile.delete();
+    },
+    onSuccess: (_, __, ___, { client }) => {
+      client.refetchQueries({
+        exact: true,
+        queryKey: ['savedBooks'],
+      });
+      if (canGoBack()) goBack();
+    },
+    onError: () => {
+      // TODO alert failed
+    },
   });
 
   if (isLoading) {
@@ -80,14 +103,14 @@ export default function BookScreen() {
           <View className="flex-row gap-2">
             <Link href={`/read/${id}`} asChild>
               <Button className="mt-auto self-start">
-                <Icon as={BookOpenIcon} className="text-black" size={20} />
+                <Icon as={BookOpenIcon} className="text-white dark:text-black" size={20} />
                 <Text>Read</Text>
               </Button>
             </Link>
-            {/* <Button onPress={() => remove.mutate()} className="mt-auto self-start">
-              <Icon as={Trash2Icon} className="text-black" size={20} />
+            <Button onPress={() => remove.mutate()} className="mt-auto self-start">
+              <Icon as={Trash2Icon} className="text-white dark:text-black" size={20} />
               <Text>Delete</Text>
-            </Button> */}
+            </Button>
           </View>
         </View>
       </View>
@@ -103,7 +126,8 @@ export default function BookScreen() {
             <Button
               variant="link"
               onPress={() => setIsExpanded(!isExpanded)}
-              className="mt-2 self-start">
+              className="mt-2 self-start"
+            >
               <Text className="text-primary">{isExpanded ? 'Show Less' : 'Show More'}</Text>
             </Button>
           )}

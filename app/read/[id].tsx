@@ -260,6 +260,7 @@ function ReaderSettings({ ref }: { ref: RefObject<TrueSheet | null> }) {
           onValueChange={(v) => setTheme(v as Preferences['theme'])}
           value={preferences.theme}
           className="justify-start"
+          variant="outline"
         >
           <Text className="mx-4">Theme: </Text>
           <View className="flex-row gap-x-2">
@@ -277,9 +278,10 @@ function ReaderSettings({ ref }: { ref: RefObject<TrueSheet | null> }) {
         <View className="mt-4 flex flex-row items-center gap-x-2">
           <ToggleGroup
             type="single"
-            className="flex-1"
+            className="flex-1 gap-2"
             onValueChange={(v) => setFontFamily(v as Preferences['fontFamily'])}
             value={preferences.fontFamily}
+            variant="outline"
           >
             <ToggleGroupItem value="sans-serif" size="lg" className="flex-1 rounded-sm">
               <Text className="font-[Helvetica]">Aa</Text>
@@ -315,6 +317,7 @@ function ReaderSettings({ ref }: { ref: RefObject<TrueSheet | null> }) {
           onValueChange={(v) => setScroll(v === 'true')}
           value={`${preferences.scroll}`}
           className="mt-4 justify-center gap-x-2"
+          variant="outline"
         >
           <ToggleGroupItem value="false" size="lg" className="flex-1 rounded-sm">
             <Text>Paginated</Text>
