@@ -66,11 +66,12 @@ export const useServerStore = create<ServerStore>()(
 interface ReaderSettingsStore {
   preferences: ReaderPreferences;
   setTheme: (theme: ReaderPreferences['theme']) => void;
-  setFontFamily: (theme: ReaderPreferences['fontFamily']) => void;
-  setFontSize: (theme: ReaderPreferences['fontSize']) => void;
-  setLineHeight: (theme: ReaderPreferences['lineHeight']) => void;
-  setPageMargins: (theme: ReaderPreferences['pageMargins']) => void;
-  setParagraphSpacing: (theme: ReaderPreferences['paragraphSpacing']) => void;
+  setFontFamily: (fontFamily: ReaderPreferences['fontFamily']) => void;
+  setFontSize: (fontSize: ReaderPreferences['fontSize']) => void;
+  setLineHeight: (lineHeight: ReaderPreferences['lineHeight']) => void;
+  setPageMargins: (pageMargins: ReaderPreferences['pageMargins']) => void;
+  setParagraphSpacing: (paragraphSpacing: ReaderPreferences['paragraphSpacing']) => void;
+  setScroll: (scroll: boolean) => void;
 }
 
 export const useReaderSettings = create<ReaderSettingsStore>()(
@@ -83,6 +84,7 @@ export const useReaderSettings = create<ReaderSettingsStore>()(
         lineHeight: 1.495,
         pageMargins: 1,
         paragraphSpacing: 1,
+        scroll: false,
       },
       setTheme: (theme) =>
         set(({ preferences }) => ({
@@ -107,6 +109,10 @@ export const useReaderSettings = create<ReaderSettingsStore>()(
       setParagraphSpacing: (paragraphSpacing) =>
         set(({ preferences }) => ({
           preferences: { ...preferences, paragraphSpacing },
+        })),
+      setScroll: (scroll) =>
+        set(({ preferences }) => ({
+          preferences: { ...preferences, scroll }
         })),
     }),
     {
