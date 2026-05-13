@@ -6,7 +6,7 @@ module.exports = {
     slug: 'crown-reader',
     version: '1.0.0',
     orientation: 'portrait',
-    icon: './assets/images/icon.png',
+    icon: './assets/images/play-store-icon.png',
     scheme: 'crown-reader',
     userInterfaceStyle: 'automatic',
     splash: {
