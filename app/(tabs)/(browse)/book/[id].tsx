@@ -12,9 +12,11 @@ import { BookOpenIcon, DownloadIcon, Trash2Icon } from 'lucide-react-native';
 import { Spinner } from '@/components/ui/spinner';
 import { File, Paths } from 'expo-file-system';
 import { useMutation } from '@tanstack/react-query';
+import { useColorScheme } from 'nativewind';
 
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string; }>();
+  const { colorScheme } = useColorScheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const server = useServerStore((state) => (state.selectedServer ? state.availableServers[state.selectedServer] : null));
 
@@ -117,7 +119,11 @@ export default function BookScreen() {
               uri: `${server?.baseUrl}/api/v1/books/${book.id}/thumbnail`,
               headers: { Authorization: `Basic ${encoded}` },
             }}
-            placeholder={require('@/assets/images/icon.png')}
+            placeholder={
+              colorScheme === 'light'
+                ? require('@/assets/images/placeholder-light.png')
+                : require('@/assets/images/placeholder-dark.png')
+            }
             className="aspect-[0.7] w-full rounded-md bg-neutral-500"
             placeholderContentFit="contain"
           />

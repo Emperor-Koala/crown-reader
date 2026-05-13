@@ -10,9 +10,11 @@ import { BookOpenIcon, Trash2Icon } from 'lucide-react-native';
 import { Spinner } from '@/components/ui/spinner';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
+import { useColorScheme } from 'nativewind';
 
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string; }>();
+  const { colorScheme } = useColorScheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const { canGoBack, goBack } = useNavigation();
 
@@ -75,7 +77,11 @@ export default function BookScreen() {
         <View className="w-2/5">
           <Image
             source={{ uri: Paths.join(Paths.document, `${book.id}.jpg`) }}
-            placeholder={require('@/assets/images/icon.png')}
+            placeholder={
+              colorScheme === 'light'
+                ? require('@/assets/images/placeholder-light.png')
+                : require('@/assets/images/placeholder-dark.png')
+            }
             className="aspect-[0.7] w-full rounded-md bg-neutral-500"
             placeholderContentFit="contain"
           />

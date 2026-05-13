@@ -8,6 +8,7 @@ import { Image } from "./ui/image";
 import { useServerStore } from "@/lib/store";
 import { Link } from "expo-router";
 import { Paths, File } from "expo-file-system";
+import { useColorScheme } from "nativewind";
 
 interface BookCardProps {
   book: z.infer<typeof Book>;
@@ -17,6 +18,7 @@ interface BookCardProps {
 }
 
 export function BookCard({ book, className, contentContainerClassName, offline }: BookCardProps) {
+  const { colorScheme } = useColorScheme();
   const server = useServerStore((state) => state.selectedServer ? state.availableServers[state.selectedServer] : null);
   const credentials = `${server?.email}:${server?.password}`;
   const encoded = btoa(credentials);
@@ -40,7 +42,11 @@ export function BookCard({ book, className, contentContainerClassName, offline }
                     headers: { Authorization: `Basic ${encoded}` },
                   }
               }
-              placeholder={require('@/assets/images/icon.png')}
+              placeholder={
+                colorScheme === 'light' 
+                  ? require('@/assets/images/placeholder-light.png') 
+                  : require('@/assets/images/placeholder-dark.png')
+              }
               className="aspect-[0.7] w-full rounded-md bg-neutral-500"
               placeholderContentFit="contain"
             />

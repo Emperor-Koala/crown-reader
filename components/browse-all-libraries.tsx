@@ -5,6 +5,7 @@ import { Library } from "@/lib/types/library";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { z } from "zod/v4";
+import { Spinner } from "./ui/spinner";
 
 export function BrowseAllLibraries() {
   const router = useRouter();
@@ -23,8 +24,10 @@ export function BrowseAllLibraries() {
   if (isLoading) {
     return (
       <View className="mb-6">
-        <Text className="font-semibold text-base mb-3">Browse All</Text>
-        <Text className="text-muted-foreground">Loading...</Text>
+        <Text className="mb-3 px-4 text-base font-semibold">
+          Browse All
+        </Text>
+        <Spinner className="mx-4" size={24} />
       </View>
     );
   }

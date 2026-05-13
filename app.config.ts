@@ -17,7 +17,21 @@ module.exports = {
     assetBundlePatterns: ['**/*'],
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "net.empko.crownreader",
+      bundleIdentifier: 'net.empko.crownreader',
+      infoPlist: {
+        NSAppTransportSecurity: {
+          NSAllowsArbitraryLoads: true,
+        },
+        LSSupportsOpeningDocumentsInPlace: true,
+      },
+      config: {
+        usesNonExemptEncryption: false,
+      },
+      icon: {
+        dark: './assets/images/ios-dark.png',
+        light: './assets/images/ios-light.png',
+        tinted: './assets/images/ios-tinted.png',
+      },
     },
     android: {
       adaptiveIcon: {
@@ -26,20 +40,29 @@ module.exports = {
       },
       package: 'net.empko.crownreader',
     },
-    web: {
-      bundler: 'metro',
-      output: 'static',
-      favicon: './assets/images/favicon.png',
-    },
     plugins: [
-      'expo-router', 
+      'expo-router',
       [
-        'expo-build-properties', {
+        'expo-build-properties',
+        {
           android: { usesCleartextTraffic: true },
         },
       ],
       './plugins/withCoreLibraryDesugaring.ts',
       './plugins/withCleartextTraffic.ts',
+      [
+        'expo-splash-screen',
+        {
+          image: './assets/images/splash-icon-light.png',
+          imageWidth: 200,
+          resizeMode: 'contain',
+          backgroundColor: '#ffffff',
+          dark: {
+            image: './assets/images/splash-icon-dark.png',
+            backgroundColor: '#343434',
+          },
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
