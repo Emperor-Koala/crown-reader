@@ -61,16 +61,12 @@ export default function BookReadScreen() {
           headerShown: showHeader,
           headerRight: () => (
             <View className="flex-row gap-2">
-              {/* <Button variant="ghost" onPressOut={toggleColorScheme}>
-                <Icon as={colorScheme === 'dark' ? MoonIcon : SunIcon} />
-              </Button> */}
-              {/* <Button 
+              <Button 
                 variant="ghost"
-                // onPressOut={() => }
-                onLongPress={() => bookmarksPanel.current?.present()} 
+                onPressOut={() => bookmarksPanel.current?.present()} 
               >
-                <Icon as={BookmarkIcon} />
-              </Button> */}
+                <Icon as={BookmarkIcon} className="w-5" />
+              </Button>
               <Button onPressOut={() => tocPanel.current?.present()} variant="ghost">
                 <Icon as={ListIcon} className="w-5"/>
               </Button>
@@ -94,17 +90,20 @@ export default function BookReadScreen() {
             onPublicationReady={(e) => {
               setToC(e.tableOfContents);
             }}
+            selectionActions={[
+              { id: 'add-bookmark', label: 'Add Bookmark' }
+            ]}
           />
         </SafeAreaView>
       </GestureDetector>
 
       <TableOfContents ref={tocPanel} reader={reader} toc={toc} />
-      {/* <Bookmarks
+      <Bookmarks
         ref={bookmarksPanel}
         reader={reader}
-        bookmarks={bookmarks}
+        bookmarks={bookmarks ?? []}
         removeBookmark={(key) => removeBookmark(id, key)}
-      /> */}
+      />
       <ReaderSettings ref={settingsPanel} />
     </GestureHandlerRootView>
   );
@@ -158,68 +157,68 @@ function TableOfContents({
   );
 }
 
-// function Bookmarks({
-//   ref,
-//   reader,
-//   bookmarks,
-//   removeBookmark,
-// }: {
-//   ref: RefObject<TrueSheet | null>;
-//   reader: RefObject<ReadiumViewRef | null>;
-//   bookmarks: BookmarksStore['books'][string],
-//   removeBookmark: (key: string) => void,
-// }) {
-//   const { bottom } = useSafeAreaInsets();
+function Bookmarks({
+  ref,
+  reader,
+  bookmarks,
+  removeBookmark,
+}: {
+  ref: RefObject<TrueSheet | null>;
+  reader: RefObject<ReadiumViewRef | null>;
+  bookmarks: BookmarksStore['books'][string],
+  removeBookmark: (key: string) => void,
+}) {
+  const { bottom } = useSafeAreaInsets();
 
-//   const renderItem = useCallback(
-//     ({ item }: { item: BookmarksStore['books'][string][number] }) => {
-//       return (
-//         <View className="flex flex-row items-center">
-//           <Button
-//             variant="outline"
-//             className="py-2 my-1 flex flex-1 flex-row items-center justify-start gap-x-4"
-//             onPress={() => {
-//               reader.current?.goTo(item);
-//               ref.current?.dismiss();
-//             }}>
-//             <Icon as={BookmarkIcon} className="fill-white stroke-white" />
-//             <Text>{item.text?.highlight ?? item.title}</Text>
-//           </Button>
-//           <Button variant="ghost" onPress={() => removeBookmark(item.key)}>
-//             <Icon as={Trash2Icon} className="stroke-red-500" />
-//           </Button>
-//         </View>
-//       );
-//     },
-//     [removeBookmark]
-//   );
+  const renderItem = useCallback(
+    ({ item }: { item: BookmarksStore['books'][string][number] }) => {
+      return (
+        <View className="flex flex-row items-center">
+          <Button
+            variant="outline"
+            className="py-2 my-1 flex flex-1 flex-row items-center justify-start gap-x-4"
+            onPress={() => {
+              reader.current?.goTo(item);
+              ref.current?.dismiss();
+            }}>
+            <Icon as={BookmarkIcon} className="fill-white stroke-white" />
+            <Text>{item.text?.highlight ?? item.title}</Text>
+          </Button>
+          <Button variant="ghost" onPress={() => removeBookmark(item.key)}>
+            <Icon as={Trash2Icon} className="stroke-red-500" />
+          </Button>
+        </View>
+      );
+    },
+    [removeBookmark]
+  );
 
-//   const sorted = useMemo(
-//     () => bookmarks.sort((a, b) => (a.locations?.totalProgression ?? 0) - (b.locations?.totalProgression ?? 0)),
-//     [bookmarks]
-//   );
+  const sorted = useMemo(
+    () => bookmarks.sort((a, b) => (a.locations?.totalProgression ?? 0) - (b.locations?.totalProgression ?? 0)),
+    [bookmarks]
+  );
 
-//   return (
-//     <TrueSheet
-//       ref={ref}
-//       scrollable
-//       scrollableOptions={{ scrollingExpandsSheet: false }}
-//       detents={[0.5]}
-//     >
-//       <View className="flex flex-row items-center justify-between">
-//         <Text className="text-2xl font-semibold">Bookmarks</Text>
+  return (
+    <TrueSheet
+      ref={ref}
+      scrollable
+      scrollableOptions={{ scrollingExpandsSheet: false }}
+      detents={[0.5]}
+    >
+      <View className="flex flex-row items-center justify-between">
+        <Text className="text-2xl font-semibold">Bookmarks</Text>
 
-//         <FlashList
-//           data={sorted}
-//           keyExtractor={(item) => item.key}
-//           renderItem={renderItem}
-//           contentContainerStyle={{ paddingBottom: bottom / 4 }}
-//           showsVerticalScrollIndicator={false}
-//         />
-//       </View>
-//     </TrueSheet>
-//   );
-// }
+        <FlashList
+          data={sorted}
+          keyExtractor={(item) => item.key}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingBottom: bottom / 4 }}
+          showsVerticalScrollIndicator={false}
+        />
+      </View>
+    </TrueSheet>
+  );
+}
 
 function ReaderSettings({ ref }: { ref: RefObject<TrueSheet | null> }) {
   const { height: windowHeight, scale } = useWindowDimensions();
